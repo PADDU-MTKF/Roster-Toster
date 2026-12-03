@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('roster_toster_theme_v1');
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Roster toster</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='3'/%3E%3Crect x='12' y='16' width='40' height='36' rx='8' fill='none' stroke='%23a8c7fa' stroke-width='4'/%3E%3Cline x1='12' y1='27' x2='52' y2='27' stroke='%23a8c7fa' stroke-width='4'/%3E%3Cline x1='22' y1='11' x2='22' y2='20' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='42' y1='11' x2='42' y2='20' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='38' r='4' fill='%2334d399'/%3E%3Ccircle cx='39' cy='38' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,1,0" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="drop-overlay" id="dropOverlay">Drop Excel (.xlsx / .csv) or PDF Roster Anywhere</div>
+
+  <input
+    type="file"
+    id="fileInput"
+    accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xlsx,application/vnd.ms-excel,.xls,text/csv,.csv"
+    hidden
+  />
+
+  <!-- Landing Page -->
+  <section class="landing-screen" id="landingScreen">
+    <canvas id="honeycombCanvas" class="honeycomb-canvas" aria-hidden="true"></canvas>
+    <div class="landing-topbar">
+      <div class="landing-brand-pill">
+        <span class="material-symbols-rounded">calendar_month</span>
+        <span>Roster toster</span>
+      </div>
+      <button type="button" class="btn btn-icon" id="landingThemeToggle" title="Toggle Light/Dark Theme">
+        <span class="material-symbols-rounded">contrast</span>
+      </button>
+    </div>
+
+    <div class="landing-container">
+      <div class="landing-badge">
+        <span class="material-symbols-rounded" style="font-size:16px;">auto_awesome</span>
+        <span>SMART ROSTER &amp; COVERAGE PLANNER</span>
+      </div>
+
+      <h1 class="landing-headline">
+        <span class="tone-blue">Upload your roster</span>, track your <span class="tone-blue">team's schedule</span>, and plan your leave in a <span class="tone-amber">smarter way</span>.
+      </h1>
+
+      <p class="landing-subtext">
+        Turn any multi-page PDF or Excel shift sheet into an interactive calendar—check <span>daily shift coverage</span>, spot <span>stacked off windows</span>, and apply leaves without dropping team staffing below <span>50%</span>.
+      </p>
+
+      <div class="landing-actions">
+        <button type="button" class="btn btn-saved landing-btn hidden" id="landingSavedBtn">
+          <span class="material-symbols-rounded">history</span>
+          <span class="btn-label-ellipsis" id="landingSavedLabel">View Saved Roster</span>
+        </button>
+        <button type="button" class="btn btn-primary landing-btn" id="landingUploadBtn">
+          <span class="material-symbols-rounded">upload_file</span>
+          <span>Upload Roster (PDF / Excel)</span>
+        </button>
+        <button type="button" class="btn landing-btn" id="landingSampleBtn">
+          <span class="material-symbols-rounded">groups</span>
+          <span>Load Sample Roster</span>
+        </button>
+      </div>
+
+      <div class="landing-status" id="landingStatus"></div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="color: var(--cyan);">
+            <span class="material-symbols-rounded">description</span>
+          </div>
+          <h3>Smart PDF &amp; Excel Parser</h3>
+          <p>Drop any multi-page PDF, Excel (.xlsx/.xls), or CSV without fixed headers—saved locally for instant revisits.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="color: var(--primary);">
+            <span class="material-symbols-rounded">event_note</span>
+          </div>
+          <h3>Team &amp; Shift Calendar</h3>
+          <p>Switch between whole-team blocks, individual circular calendars, or filter by General, Second &amp; Night shifts.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon" style="color: var(--amber);">
+            <span class="material-symbols-rounded">verified_user</span>
+          </div>
+          <h3>Stacked-Off Leave Optimizer</h3>
+          <p>Find single days or stacked breaks connected to week-offs while keeping staffing strictly &gt;50%.</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="landing-footer">
+      Developed by <a href="https://github.com/PADDU-MTKF" target="_blank" rel="noopener noreferrer">Pradyumna P Rao</a>
+    </footer>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="workspace-shell hidden" id="workspaceShell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <span class="material-symbols-rounded">calendar_month</span>
+        </div>
+        <div class="brand-text">
+          <h1>Roster toster</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="backLandingBtn" title="Change Roster">
+          <span class="material-symbols-rounded">arrow_back</span>
+          Change Roster
+        </button>
+        <button type="button" class="btn btn-primary" id="headerUploadBtn">
+          <span class="material-symbols-rounded">upload_file</span>
+          Upload
+        </button>
+        <button type="button" class="btn btn-icon" id="themeToggle" title="Toggle Light/Dark Theme">
+          <span class="material-symbols-rounded">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="calendar-column">
+        <div class="filter-action-bar">
+          <div class="filters">
+            <div class="select-pill">
+              <span class="material-symbols-rounded">person</span>
+              <span class="filter-label">Person:</span>
+              <select id="personFilter">
+                <option value="ALL">All Team Members</option>
+              </select>
+            </div>
+
+            <div class="select-pill">
+              <span class="material-symbols-rounded">schedule</span>
+              <span class="filter-label">Shift:</span>
+              <select id="shiftFilter">
+                <option value="ALL">All Shifts</option>
+              </select>
+            </div>
+
+            <div class="select-pill leave-pill-span is-disabled" id="leaveViewFilterPill">
+              <span class="material-symbols-rounded">filter_alt</span>
+              <span class="filter-label">Leave View:</span>
+              <select id="suggestionViewFilter" disabled title="Apply a leave plan first to filter leave views">
+                <option value="single" selected>Single Days Only</option>
+                <option value="ALL">Show All Suggestions</option>
+                <option value="stack_with_off">Stacked with Off</option>
+                <option value="stack_away_off">Stacked Away from Off</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-leave-trigger"
+            id="openLeaveModalBtn"
+            disabled
+            title="Select a person in the Person filter to plan leaves"
+          >
+            <span class="material-symbols-rounded">event_available</span>
+            Plan a Leave
+          </button>
+        </div>
+
+        <div class="month-slider-card">
+          <button type="button" class="btn btn-icon" id="prevMonth" title="Previous Month">
+            <span class="material-symbols-rounded">chevron_left</span>
+          </button>
+          <div class="month-title" id="monthLabel">November 2026</div>
+          <button type="button" class="btn btn-icon" id="nextMonth" title="Next Month">
+            <span class="material-symbols-rounded">chevron_right</span>
+          </button>
+        </div>
+
+        <section class="calendar-card">
+          <div class="weekdays">
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+            <div>Sun</div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+      </div>
+
+      <aside class="details-card">
+        <div class="details-top">
+          <div class="panel-header">
+            <h2 id="selectedDateTitle">Select a Date</h2>
+            <span class="coverage-badge" id="dayCoverageBadge">—</span>
+          </div>
+          <div id="dayDetailBody">
+            <p style="font-size: 0.84rem; color: var(--text-muted);">
+              Tap any date cell to view everyone scheduled across all shifts and everyone on off.
+            </p>
+          </div>
+        </div>
+
+        <div class="details-footer-meta">
+          <div class="legend">
+            <span class="legend-item"><i class="dot" style="background: var(--green)"></i> Working</span>
+            <span class="legend-item"><i class="dot" style="background: var(--red)"></i> Off</span>
+            <span class="legend-item"><i class="dot-stack-off"></i> Stack w/ Off</span>
+            <span class="legend-item"><i class="dot-stack-away"></i> Stack Away</span>
+            <span class="legend-item"><i class="dot" style="border: 2px solid var(--orange); background: var(--amber-bg)"></i> Single</span>
+          </div>
+          <div id="parseStatus">Roster loaded.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Plan a Leave Popup Modal -->
+  <div class="modal-backdrop hidden" id="leaveModalBackdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <span class="material-symbols-rounded" style="color: var(--amber);">event_available</span>
+          <h2 id="leaveModalTitle">Plan a Leave</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="person-pill-badge" id="modalPersonBadge"></span>
+          <button type="button" class="btn btn-icon" id="closeLeaveModalBtn" title="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="totalLeaveBalance">Number of Leave Days</label>
+        <input
+          type="number"
+          id="totalLeaveBalance"
+          class="input-control"
+          min="1"
+          max="30"
+          value=""
+          placeholder="Enter leave balance (e.g. 2)"
+        />
+        <div class="error-hint hidden" id="leaveBalanceError">Please enter at least 1 leave day.</div>
+        <div class="helper-hint">Checks all stack lengths from 1 up to your leave balance on upcoming dates while keeping staffing &gt;50%.</div>
+      </div>
+
+      <div class="toggle-card">
+        <div class="toggle-text">
+          <strong>Apply same expiry date to all leaves</strong>
+          <span>Use one single expiration date across your entire leave balance</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sameExpiryToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="form-group hidden" id="singleExpiryContainer">
+        <label for="singleExpiryInput">Common Expiry Date (Optional)</label>
+        <input type="date" id="singleExpiryInput" class="input-control" />
+        <div class="helper-hint">All leaves in your balance must be used on or before this date.</div>
+      </div>
+
+      <div class="form-group" id="multiExpiryContainer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px;">
+          <label style="margin: 0;">Individual Expiry Dates (Optional)</label>
+          <button type="button" class="btn" id="addExpiryBtn" style="padding: 4px 10px; font-size: 0.74rem;">
+            + Add Expiry Date
+          </button>
+        </div>
+        <div class="expiry-list" id="expiryList"></div>
+        <div class="helper-hint" id="expiryHint">No expiry dates set — all leaves apply across upcoming roster dates.</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="analyzeLeaveBtn" style="flex: 1; justify-content: center;">
+          <span class="material-symbols-rounded">check_circle</span>
+          Apply &amp; Analyze
+        </button>
+        <button type="button" class="btn" id="clearLeaveBtn">Clear Highlights</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
