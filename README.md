@@ -44,5 +44,3 @@
    ```
 
 ---
-
-Developed by [Pradyumna P Rao](https://github.com/PADDU-MTKF)
